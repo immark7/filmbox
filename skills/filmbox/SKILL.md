@@ -13,7 +13,7 @@ Every command prints one JSON object. What `search line` returns can be fetched:
    `filmbox add "ytsearch20:<film> <scene>" --lang <subtitle language>`, or a channel's url (saved, and refreshed by
    a bare `filmbox add`). `waiting` above 0 means another run reads more. A clip without captions in `--lang` takes a few
    minutes, so run a long `add` in the background.
-3. **You know the film?** `filmbox search film "<title>"` finds it on every provider. One from `streamline` is the
+3. **You know the film?** `filmbox search film "<title>"` finds it on every provider. One from `filmbox` is the
    whole film; one from `youtube` is often only a video about it. Check the title and the year, then
    `filmbox add <url> --match "<episode>" --long`, in the background: an hour of film without captions takes 7 to 23
    minutes to read.

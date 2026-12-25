@@ -1,4 +1,4 @@
-/** KKPhim, which replies call `streamline`: films and series in 1080p with Vietnamese subtitles on the picture.
+/** KKPhim: films and series in 1080p with Vietnamese subtitles on the picture.
  *
  *    https://kkphim.com/phim/<film>            a film or series
  *    https://kkphim.com/phim/<film>/<episode>  `tap-01`, or `full` for a film */
@@ -11,7 +11,7 @@ import type { YtDlpClient } from "../core/ytdlp.ts";
 import { notOneVideo, type Provider } from "./provider.ts";
 import { type StreamMetadata, streamSite } from "./utils/stream.ts";
 
-const NAME = "streamline"; // in every reply: failures, clip ids
+const NAME = "filmbox"; // in every reply: failures, clip ids
 const API = "https://phimapi.com";
 const PAGE = /^https?:\/\/(?:www\.)?kkphim\.com\/phim\/([\w-]+)(?:\/([\w-]+))?\/?(?:[?#]|$)/;
 
