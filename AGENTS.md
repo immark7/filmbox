@@ -45,7 +45,7 @@ arguments in `src/cli.ts`. To add a way of reading: a file in `src/readers/` and
 ```bash
 pnpm install && pnpm format && pnpm check && pnpm build
 pnpm try youtube "a film name"   # each provider: search, list, metadata, subtitles, download
-pnpm try streamline "a film name"
+pnpm try filmbox "a film name"
 export FILMBOX_HOME=$(mktemp -d)
 node dist/cli.js add "https://www.youtube.com/watch?v=8Iu1jpmNA7A" --lang vi   # its subtitles are in the picture
 node dist/cli.js search line "me oi"
