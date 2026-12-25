@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Film provider replies and new clip IDs now use `filmbox`.
+
 ## 0.7.0
 
 - **Changed: sceneline is now `filmbox`**: the command, the package, the skill, the data folder and `FILMBOX_HOME`, which
