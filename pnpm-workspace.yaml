@@ -1,0 +1,4 @@
+allowBuilds:
+  ffmpeg-static: true
+  tesseract.js: false
+autoInstallPeers: false
