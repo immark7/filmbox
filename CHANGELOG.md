@@ -1,8 +1,9 @@
 # Changelog
 
-## Unreleased
+## 0.7.1
 
-- Film provider replies and new clip IDs now use `filmbox`.
+- **Changed: replies call the KKPhim provider `filmbox`**, which was `streamline`, in `search film`, in errors and in its
+  clips' ids. A film read from it before is read again under its new id.
 
 ## 0.7.0
 

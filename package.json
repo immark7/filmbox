@@ -1,6 +1,6 @@
 {
   "name": "filmbox",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "Find the line a film character says and cut its scene: a searchable library of what is said in the channels you choose, on top of yt-dlp, as JSON for agents",
   "license": "MIT",
   "author": "Thanh Phan",
