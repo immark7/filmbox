@@ -18,7 +18,8 @@ Every command prints one JSON object. What `search line` returns can be fetched:
    `filmbox add <url> --match "<episode>" --long`, in the background: an hour of film without captions takes 7 to 23
    minutes to read.
 4. **Fetch.** `filmbox get <clip> --from <at> --to <time> -o <dir> --name <slug>`, with a few seconds of margin before
-   `at`.
+   `at`. A logo in the picture: look for a copy without one first, since a filled logo leaves a soft patch. None? Fetch
+   the whole film, then `filmbox get <its file> --from … --to … --no-logo`, and look at `<slug>.logo.jpg`.
 5. **See it.** `filmbox shots <file>`, then read the list and look at the sheets.
 
 Two things are yours to judge: the exact words, because automatic captions mishear (check the line on the scene before

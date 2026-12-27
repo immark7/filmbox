@@ -1,11 +1,13 @@
 /** `get`: one clip, or a section of it, as a file that is whole. */
 
-import { copyFileSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
+import sharp from "sharp";
 import type { Clip, Span } from "../core/clip.ts";
 import { Failure, isFailure } from "../core/failure.ts";
-import { measureDuration } from "../core/ffmpeg.ts";
+import { cutSection, measureDuration, readFrame } from "../core/ffmpeg.ts";
 import { foldText, type Library } from "../core/library.ts";
+import { createLogoFilter } from "../core/logo.ts";
 import { withTempFolder } from "../core/process.ts";
 import { type Cue, cutCues, formatTime, parseTime, writeSubtitles } from "../core/subtitles.ts";
 import { findProvider } from "../providers/index.ts";
@@ -22,10 +24,13 @@ export interface GetOptions {
   from?: string;
   to?: string;
   lang: string;
+  /** False with `--no-logo`: the logos of a film on this machine are filled. */
+  logo: boolean;
 }
 
 /** Writes `<name>.mp4`, `<name>.json` (where it came from) and its timed text: `<name>.<lang>.vtt` when the video has a
- *  track in `lang`, else `<name>.vtt` with what the library or the site heard. */
+ *  track in `lang`, else `<name>.vtt` with what the library or the site heard. Without logos, `<name>.logo.jpg` shows
+ *  the picture before and after. */
 export async function getClip(library: Library, providers: Provider[], target: string, options: GetOptions) {
   const clip = library.getClip(target);
   try {
@@ -41,22 +46,31 @@ async function writeClip(
   providers: Provider[],
   url: string,
   clip: Clip | undefined,
-  { out, name, from, to, lang }: GetOptions,
+  { out, name, from, to, lang, logo }: GetOptions,
 ) {
+  if (!logo && !existsSync(url))
+    throw new Failure("usage", "--no-logo needs the whole film", "get the film, then the section of its file");
   const provider = findProvider(providers, url);
   const metadata = await provider.getMetadata(url);
   const title = clip?.title ?? metadata.title ?? "video";
   const duration = metadata.duration ?? clip?.duration ?? 0;
   const span = from || to ? parseSpan(from, to, duration) : undefined;
+  const filter = logo ? undefined : await createLogoFilter(url);
 
   mkdirSync(out, { recursive: true });
   const base = name ?? toFileName(title);
   const path = join(out, base);
   await withTempFolder(out, async (folder) => {
-    const file = await downloadWhole(provider, metadata, folder, duration, span);
+    const file = await fetchWhole(duration, span, async () => {
+      if (!filter) return provider.download(metadata, folder, HEIGHT, span);
+      const section = join(folder, "section.mp4");
+      await cutSection(url, section, span ?? [0, duration], filter);
+      return section;
+    });
     removeTextOf(out, base);
     if (dirname(file) === folder) renameSync(file, `${path}.mp4`);
     else copyFileSync(file, `${path}.mp4`); // the person's own file stays where it is
+    if (filter) await drawComparison(url, `${path}.mp4`, span ?? [0, duration], `${path}.logo.jpg`);
   });
 
   const track = await readCaptions(provider, metadata, { lang, written: true });
@@ -79,19 +93,13 @@ function parseSpan(from: string | undefined, to: string | undefined, duration: n
   return [start, end];
 }
 
-/** The video or its span, downloaded once more when its picture or its sound stops early. */
-async function downloadWhole(
-  provider: Provider,
-  metadata: Metadata,
-  folder: string,
-  duration: number,
-  span?: Span,
-): Promise<string> {
+/** The video or its span, fetched once more when its picture or its sound stops early. */
+async function fetchWhole(duration: number, span: Span | undefined, fetchFile: () => Promise<string>): Promise<string> {
   const asked = span ? span[1] - span[0] : duration;
   const least = asked - (span ? SECTION_SLACK : VIDEO_SLACK);
   let lengths = "";
   for (let attempt = 0; attempt < 2; attempt++) {
-    const file = await provider.download(metadata, folder, HEIGHT, span);
+    const file = await fetchFile();
     const [picture, sound] = await Promise.all([measureDuration(file, "v"), measureDuration(file, "a")]);
     const shorter = Math.min(picture, sound);
     if (shorter > 0 && shorter >= least) return file;
@@ -101,17 +109,38 @@ async function downloadWhole(
   throw new Failure("clip", `it arrives incomplete: ${lengths}`);
 }
 
+/** Four moments of a section, with its logos on the left and without them on the right. */
+async function drawComparison(film: string, section: string, [start, end]: Span, out: string): Promise<void> {
+  const [width, height] = [800, 450];
+  const parts = await Promise.all(
+    [0, 1, 2, 3].flatMap((row) => {
+      const time = ((end - start) * (row + 0.5)) / 4;
+      return [readFrame(film, start + time, "null"), readFrame(section, time, "null")].map(async (frame, column) => ({
+        input: await sharp(await frame)
+          .resize(width, height, { fit: "contain" })
+          .toBuffer(),
+        left: column * width,
+        top: row * height,
+      }));
+    }),
+  );
+  await sharp({ create: { width: 2 * width, height: 4 * height, channels: 3, background: "black" } })
+    .composite(parts)
+    .jpeg({ quality: 85 })
+    .toFile(out);
+}
+
 async function readAnyCaptions(provider: Provider, metadata: Metadata, lang: string): Promise<Cue[]> {
   const cues = await readCaptions(provider, metadata, { lang });
   return cues.length ? cues : readCaptions(provider, metadata, {});
 }
 
-/** Removes the text and shots of an older video of this name, so that they are not taken for this one's. */
+/** Removes the text, shots and comparison of an older video of this name, so that they are not taken for this one's. */
 function removeTextOf(folder: string, base: string): void {
   for (const file of readdirSync(folder))
     if (
       file.startsWith(`${base}.`) &&
-      /^\.([\w-]+\.)?vtt$|^\.shots\.txt$|^\.sheet-\d+\.jpg$/.test(file.slice(base.length))
+      /^\.([\w-]+\.)?vtt$|^\.shots\.txt$|^\.sheet-\d+\.jpg$|^\.logo\.jpg$/.test(file.slice(base.length))
     )
       rmSync(join(folder, file));
 }

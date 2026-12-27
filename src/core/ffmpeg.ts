@@ -76,8 +76,8 @@ export async function joinParts(source: string, out: string): Promise<void> {
   await runFfmpeg(["-y", "-dts_delta_threshold", "1", "-i", source, "-c", "copy", out]);
 }
 
-/** The span of `source`, encoded again so that it begins exactly there. */
-export async function cutSection(source: string, out: string, [start, end]: Span): Promise<void> {
+/** The span of `source`, encoded again so that it begins exactly there, its picture through `filter`. */
+export async function cutSection(source: string, out: string, [start, end]: Span, filter = "null"): Promise<void> {
   const video = ["-c:v", "libx264", "-crf", "18", "-preset", "veryfast", "-pix_fmt", "yuv420p"];
   await runFfmpeg([
     "-y",
@@ -87,6 +87,8 @@ export async function cutSection(source: string, out: string, [start, end]: Span
     `${end - start}`,
     "-i",
     source,
+    "-vf",
+    filter,
     ...video,
     "-c:a",
     "aac",

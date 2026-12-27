@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+
+- **`get --no-logo`** fills the logos burned into a film, such as a channel's name in a corner. It takes a section of a
+  whole film's file and writes `<name>.logo.jpg`, the picture before and after. It fails rather than guess when the
+  video is under ten minutes, or when no logo stands out from the scenery.
+
 ## 0.7.1
 
 - **Changed: replies call the KKPhim provider `filmbox`**, which was `streamline`, in `search film`, in errors and in its

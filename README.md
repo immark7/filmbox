@@ -31,6 +31,14 @@ filmbox get 8Iu1jpmNA7A --from 0:17 --to 0:27 --name me-oi
 filmbox shots me-oi.mp4
 ```
 
+A logo is burned into the film? Fetch the whole film, then cut the scene from its file with `--no-logo`. Look at
+`me-oi.logo.jpg` to see the picture before and after:
+
+```bash
+filmbox get 8Iu1jpmNA7A --name film
+filmbox get film.mp4 --from 0:17 --to 0:27 --name me-oi --no-logo
+```
+
 ## Project structure
 
 ```text
