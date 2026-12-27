@@ -1,0 +1,12 @@
+{
+  "name": "filmbox",
+  "owner": { "name": "Thanh Phan" },
+  "description": "The filmbox plugin, from its own repository",
+  "plugins": [
+    {
+      "name": "filmbox",
+      "source": "./",
+      "description": "Find the line a film or series character says and cut the scene it is in, with the filmbox CLI"
+    }
+  ]
+}

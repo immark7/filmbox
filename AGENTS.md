@@ -37,6 +37,8 @@ arguments in `src/cli.ts`. To add a way of reading: a file in `src/readers/` and
   ffmpeg are run, never wrapped in a package of someone else's.
 - **Replies, options and file names are a contract.** A change goes in `CHANGELOG.md`. A change to
   the index tables raises `INDEX`; it is then rebuilt from `texts/`.
+- **One skill, many agents.** `skills/filmbox/SKILL.md` is the only text for agents; a plugin manifest only describes
+  it. A plugin does not install the program, so the skill says how.
 - **Tests are for what goes wrong unseen**: playlists, subtitles, the library. They are in `test/`, need no network and run
   in `pnpm check`. Everything else is verified on real videos, a download from each provider included.
 
@@ -58,5 +60,6 @@ picture once went missing.
 
 ## Release
 
-Raise `version` in `package.json`, add it to `CHANGELOG.md`, merge, then push the tag `v<version>`:
-`.github/workflows/release.yml` attaches the built package to a GitHub release, which is what the README installs.
+Raise `version` in `package.json`, `plugin.json` and `.claude-plugin/plugin.json` (CI fails when they differ), add it to
+`CHANGELOG.md`, merge, then push the tag `v<version>`: `.github/workflows/release.yml` attaches the built package to a
+GitHub release, which is what the README installs.
