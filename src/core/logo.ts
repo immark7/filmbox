@@ -12,6 +12,7 @@ const FRAMES = 36;
 const LEAST_FILM = 600; // seconds; in a shorter video the scenery stays still too
 const EDGE = 14; // gray levels between neighbours
 const STILL = 0.3; // share of the frames in which a mark's edge shows
+const RIM = 5; // rows at the top and bottom of the frame that a fill leaves
 const MOST_LOGOS = 4;
 const MOST_COVERED = 0.05; // of the picture
 
@@ -164,13 +165,14 @@ function boxGroups(grown: Int32Array): Box[] {
   return boxes;
 }
 
-/** Moves a side that nearly touches the frame's edge onto it: strokes left between them would smear into the fill. */
+/** Moves a side that nearly touches the frame's edge to it: strokes left between them would smear into the fill. At the
+ *  top and bottom it stops short, as many copies have their outermost rows darker, which would smear too. */
 function toEdges({ left, top, right, bottom }: Box): Box {
   return {
     left: left < 12 ? 0 : left,
-    top: top < 12 ? 0 : top,
+    top: top < 12 ? RIM : top,
     right: right > WIDTH - 12 ? WIDTH : right,
-    bottom: bottom > HEIGHT - 12 ? HEIGHT : bottom,
+    bottom: bottom > HEIGHT - 12 ? HEIGHT - RIM : bottom,
   };
 }
 

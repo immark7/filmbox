@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- **Fixed: `get --no-logo` left a gray smudge** in bright scenes when the logo touches the top or bottom of the frame.
+
 ## 0.8.0
 
 - **`get --no-logo`** fills the logos burned into a film, such as a channel's name in a corner. It takes a section of a
