@@ -96,6 +96,7 @@ program
   .option("--from <time>", "start of the section")
   .option("--to <time>", "end of the section")
   .option("--lang <code>", "subtitle language wanted", "en")
+  .option("--no-logo", "fill the logos burned into the picture; for a section of a whole film's file")
   .action(
     answer((clip: string, options: GetOptions) => getClip(new Library(), createProviders(ytDlpOptions), clip, options)),
   );
