@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "filmbox",
+  "version": "0.9.0",
+  "description": "Find the line a film or series character says and cut the scene it is in, with the filmbox CLI",
+  "author": { "name": "Thanh Phan" },
+  "homepage": "https://github.com/immark7/filmbox",
+  "repository": "https://github.com/immark7/filmbox",
+  "license": "MIT",
+  "keywords": ["film", "subtitles", "video", "yt-dlp", "scene-detection"]
+}

@@ -10,6 +10,29 @@ Needs Node 24 or later.
 npm install -g https://github.com/immark7/filmbox/releases/latest/download/filmbox.tgz
 ```
 
+filmbox fetches what else it needs the first time it needs it: yt-dlp (about 40 MB), unless you have it, and the files
+that read subtitles off the picture.
+
+### Use it from an AI agent
+
+The command above installs the program. A skill then teaches your agent to use it, so you can ask for a scene in your
+own words.
+
+**Claude Code**, as a plugin:
+
+```bash
+claude plugin marketplace add immark7/filmbox
+claude plugin install filmbox@filmbox
+```
+
+**Another agent** that reads skills from `~/.agents/skills`. Run it again after each update of filmbox:
+
+```bash
+mkdir -p ~/.agents/skills && cp -r "$(npm root -g)/filmbox/skills/filmbox" ~/.agents/skills/
+```
+
+Then ask: *"Find a scene where someone says 'mẹ ơi' and cut it."*
+
 ## How to use
 
 Find where someone calls "mẹ ơi" (mum) in the drama *Welcome to Samdal-ri*:
@@ -53,6 +76,8 @@ filmbox/
 │   │   └── utils/        what several sites share
 │   └── core/             the library, subtitles, yt-dlp and ffmpeg
 ├── skills/filmbox/       a skill that teaches an AI agent to use filmbox
+├── plugin.json           the skill as a plugin, in the open Agent Plugins format
+├── .claude-plugin/       the same plugin for Claude Code, and the marketplace that lists it
 ├── scripts/              `pnpm try`, which runs one provider for real
 └── test/                 tests, which need no network
 ```

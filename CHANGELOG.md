@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0
+
+- **Added: filmbox is a plugin.** Claude Code installs its skill from this repository, and `plugin.json` describes it in
+  the open Agent Plugins format. The program is still installed with npm; the skill now says how when it is missing.
+- **Fixed: `get` on a file could replace the film itself** with its section, and delete its subtitles, when both had the
+  same name in the same folder. It now stops before it writes anything and asks for another `--name` or `--out`.
+
 ## 0.8.1
 
 - **Fixed: `get --no-logo` left a gray smudge** in bright scenes when the logo touches the top or bottom of the frame.
