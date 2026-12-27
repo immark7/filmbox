@@ -1,7 +1,16 @@
 /** `get`: one clip, or a section of it, as a file that is whole. */
 
-import { copyFileSync, existsSync, mkdirSync, readdirSync, renameSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  realpathSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
+import { basename, dirname, extname, join } from "node:path";
 import sharp from "sharp";
 import type { Clip, Span } from "../core/clip.ts";
 import { Failure, isFailure } from "../core/failure.ts";
@@ -53,12 +62,14 @@ async function writeClip(
   const provider = findProvider(providers, url);
   const metadata = await provider.getMetadata(url);
   const title = clip?.title ?? metadata.title ?? "video";
+  const base = name ?? toFileName(title);
+  if (isBeside(url, out, base))
+    throw new Failure("usage", `${base} is the name of the film itself in ${out}`, "give another --name or --out");
   const duration = metadata.duration ?? clip?.duration ?? 0;
   const span = from || to ? parseSpan(from, to, duration) : undefined;
   const filter = logo ? undefined : await createLogoFilter(url);
 
   mkdirSync(out, { recursive: true });
-  const base = name ?? toFileName(title);
   const path = join(out, base);
   await withTempFolder(out, async (folder) => {
     const file = await fetchWhole(duration, span, async () => {
@@ -81,6 +92,14 @@ async function writeClip(
   const source = { url, title, channel, from: from ?? null, to: to ?? null };
   writeFileSync(`${path}.json`, `${JSON.stringify(source, null, 2)}\n`);
   return { file: `${path}.mp4` };
+}
+
+/** Whether files named `base` in `out` would take the place of the film at `url`, or of the text that goes with it. */
+function isBeside(url: string, out: string, base: string): boolean {
+  if (!existsSync(url) || !existsSync(out)) return false;
+  // some disks do not tell Film.mp4 from film.mp4
+  const same = basename(url, extname(url)).toLowerCase() === base.toLowerCase();
+  return same && realpathSync(dirname(url)) === realpathSync(out);
 }
 
 function parseSpan(from: string | undefined, to: string | undefined, duration: number): Span {
